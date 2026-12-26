@@ -1,0 +1,67 @@
+# Name: Sheheryar Ahmad
+# Roll No: FA24-BSE-002
+# Commands to assemble, link, and run all programs
+
+# ------------------------------------------------------------
+# main.s Program (Uses printf from C library)
+as --32 -o main.o main.s
+gcc -m32 -o main main.o
+./main
+
+# Reason:
+# We use gcc -m32 instead of ld because main.s uses printf from the C library,
+# and ld does not link C libraries, only gcc knows how to link printf and set up main properly.
+
+# ------------------------------------------------------------
+# Exercise 1 (answer1_handle_input): Handle 0, 1 and negative inputs
+as --32 -o answer1_handle_input.o answer1_handle_input.s
+ld -m elf_i386 -o answer1_handle_input answer1_handle_input.o
+./answer1_handle_input
+
+# ------------------------------------------------------------
+# Exercise 2 (answer2_sqrt_optimized): Stop loop at sqrt(N)
+as --32 -o answer2_sqrt_optimized.o answer2_sqrt_optimized.s
+ld -m elf_i386 -o answer2_sqrt_optimized answer2_sqrt_optimized.o
+./answer2_sqrt_optimized
+
+# ------------------------------------------------------------
+# Exercise 3 (answer3_procedure_call): Divisibility check in separate procedure (CALL/RET)
+as --32 -o answer3_procedure_call.o answer3_procedure_call.s
+ld -m elf_i386 -o answer3_procedure_call answer3_procedure_call.o
+./answer3_procedure_call
+
+# ------------------------------------------------------------
+# Exercise 4 (answer4_memory_result): Store result in memory variable
+as --32 -o answer4_memory_result.o answer4_memory_result.s
+ld -m elf_i386 -o answer4_memory_result answer4_memory_result.o
+./answer4_memory_result
+# Check result in exit code:
+./answer4_memory_result; echo $?
+
+# ------------------------------------------------------------
+# Exercise 5 (answer5_keyboard_input): Read N from keyboard
+as --32 -o answer5_keyboard_input.o answer5_keyboard_input.s
+ld -m elf_i386 -o answer5_keyboard_input answer5_keyboard_input.o
+./answer5_keyboard_input
+# Type a single digit (e.g. 7) and press Enter
+
+# ------------------------------------------------------------
+# Exercise 6 (answer6_equ_constant): Use .equ constant instead of .data
+as --32 -o answer6_equ_constant.o answer6_equ_constant.s
+ld -m elf_i386 -o answer6_equ_constant answer6_equ_constant.o
+./answer6_equ_constant
+# Check result in exit code:
+./answer6_equ_constant; echo $?
+
+# ------------------------------------------------------------
+# Exercise 7 (answer7_proc_before_start): Procedure defined before _start, called with CALL
+as --32 -o answer7_proc_before_start.o answer7_proc_before_start.s
+ld -m elf_i386 -o answer7_proc_before_start answer7_proc_before_start.o
+./answer7_proc_before_start
+# Check result in exit code:
+./answer7_proc_before_start; echo $?
+
+# ------------------------------------------------------------
+# Exercise 8 (answer8_call_vs_int): Theory file, no run needed
+# Just view the file:
+cat answer8_call_vs_int.s
