@@ -1,0 +1,104 @@
+================================================================================
+HOW TO COMPILE AND RUN (STEP-BY-STEP COMMANDS FOR EACH FILE)
+Assignment 4: 32-bit AT&T Bubble Sort & Optimization
+================================================================================
+
+Before running any command, open your terminal inside the project folder:
+    cd d:\FLOWDESK2\COAL_Assignment_4
+
+
+--------------------------------------------------------------------------------
+1. WINDOWS (MSYS2 / MinGW32 - PowerShell)
+--------------------------------------------------------------------------------
+
+Step A: Make sure 32-bit MinGW GCC is in your PATH for this terminal session:
+    $env:PATH = "E:\Msys2\mingw32\bin;$env:PATH"
+
+Step B: Assemble each .s file into a 32-bit object file (.o):
+    as --32 normal_sort.s -o normal_sort.o
+    as --32 optimized_sort.s -o optimized_sort.o
+
+Step C: Compile the C testbed into a 32-bit object file (.o):
+    gcc -m32 -O2 -c testbed.c -o testbed.o
+
+Step D: Link all object files together into one executable:
+    gcc -m32 testbed.o normal_sort.o optimized_sort.o -o bubble_test.exe
+
+Step E: Run the program:
+    .\bubble_test.exe
+
+
+--- SHORTCUT (One single command to do Steps B, C, and D together) ---
+    gcc -m32 -O2 testbed.c normal_sort.s optimized_sort.s -o bubble_test.exe
+    .\bubble_test.exe
+
+
+--------------------------------------------------------------------------------
+2. LINUX / WSL (Ubuntu / Debian)
+--------------------------------------------------------------------------------
+
+Step A: Assemble each .s file into a 32-bit object file (.o):
+    as --32 normal_sort.s -o normal_sort.o
+    as --32 optimized_sort.s -o optimized_sort.o
+
+Step B: Compile the C testbed into a 32-bit object file (.o):
+    gcc -m32 -O2 -c testbed.c -o testbed.o
+
+Step C: Link all object files together into one executable:
+    gcc -m32 testbed.o normal_sort.o optimized_sort.o -o bubble_test
+
+Step D: Run the program:
+    ./bubble_test
+
+
+--- SHORTCUT (One single command to do Steps A, B, and C together) ---
+    gcc -m32 -O2 testbed.c normal_sort.s optimized_sort.s -o bubble_test
+    ./bubble_test
+
+
+================================================================================
+WHY IT MIGHT NOT RUN ON SOMEONE ELSE'S LAPTOP (AND HOW TO FIX IT)
+================================================================================
+
+1. ERROR: "cannot find -lmingw32" or "skipping incompatible ... libmingw32.a" (Windows)
+   - REASON: Their Windows laptop is using 64-bit GCC (ucrt64 or mingw64) which
+     does not have 32-bit libraries installed.
+   - FIX: Install or use the 32-bit MinGW toolchain (mingw32), or point PATH to:
+     E:\Msys2\mingw32\bin  (or C:\msys64\mingw32\bin on default MSYS2 installs).
+
+2. ERROR: "fatal error: bits/libc-header-start.h: No such file or directory" (Linux/WSL)
+   - REASON: 64-bit Ubuntu/Debian does not include 32-bit C headers and
+     libraries by default, so `-m32` fails during compiling/linking.
+   - FIX: Install 32-bit multilib support with:
+     sudo apt update && sudo apt install gcc-multilib
+
+3. ERROR: "gcc is not recognized as an internal or external command" (Windows)
+   - REASON: GCC is not installed, or its bin folder is not added to Windows
+     System Environment Variables (PATH).
+   - FIX: Install MSYS2 (with mingw-w64-i686-gcc) and add its `mingw32\bin`
+     folder to PATH.
+
+4. ERROR: "bubble_test.exe is not recognized" in PowerShell (Windows)
+   - REASON: PowerShell blocks running programs from the current folder unless
+     you put `.\` in front of the file name.
+   - FIX: Always type  .\bubble_test.exe  (not just bubble_test.exe).
+
+5. ERROR: "undefined reference to `bubble_sort_normal'"
+   - REASON: They forgot to include normal_sort.s / optimized_sort.s in the
+     gcc command, or compiled only testbed.c by itself.
+   - FIX: Pass all three files together:
+     gcc -m32 -O2 testbed.c normal_sort.s optimized_sort.s -o bubble_test.exe
+
+6. ERROR: Running on an Apple Silicon Mac (M1/M2/M3/M4) or ARM Laptop
+   - REASON: 32-bit x86 AT&T assembly only runs natively on x86/x86_64 CPUs.
+     ARM laptops have a completely different CPU instruction set.
+   - FIX: Run it inside an x86 Linux VM / Docker container (--platform linux/386)
+     or on a standard Intel/AMD Windows/Linux PC.
+
+7. NOTE ABOUT TIMING SHOWING "0.000 ms"
+   - REASON: Optimized Bubble Sort finishes an Already Sorted or Nearly Sorted
+     15,000-item array in under 1 millisecond, which is faster than C's standard
+     clock() tick resolution on Windows!
+   - FIX: That is actually proof of how fast the optimization is. If you want
+     non-zero numbers, increase `const int N = 15000;` in testbed.c to `50000`.
+================================================================================
